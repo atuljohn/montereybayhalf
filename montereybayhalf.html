@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2:30 Half Marathon Training Plan</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+    <!-- Chosen Palette: Warm Neutrals with Subtle Teal Accent -->
+    <!-- Application Structure Plan: A dashboard layout is used for at-a-glance usability. It features key metrics (countdown, paces) at the top for motivation, a central line chart to visualize mileage progression over time, and a detailed, auto-highlighting weekly schedule table for practical daily use. This structure prioritizes user motivation and immediate access to relevant weekly tasks over a simple linear display of the report. -->
+    <!-- Visualization & Content Choices: Report Info: Weekly long run distances -> Goal: Show Change -> Viz: Line Chart (Chart.js) -> Interaction: Hover tooltips -> Justification: Visually tracks progress and builds motivation. Report Info: Full weekly schedule -> Goal: Organize/Inform -> Viz: HTML Table -> Interaction: Auto-highlight current week (JS) -> Justification: Provides clear, actionable weekly details. Report Info: Pace Guide -> Goal: Inform -> Viz: Styled HTML Cards -> Interaction: Static -> Justification: Easy, constant reference for key training paces. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px;
+            max-height: 40vh;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 400px;
+            }
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800">
+
+    <div class="container mx-auto p-4 sm:p-6 lg:p-8">
+
+        <header class="text-center mb-8">
+            <h1 class="text-3xl sm:text-4xl font-bold text-teal-700">Your 2:30 Half Marathon Journey</h1>
+            <p class="mt-2 text-slate-600 max-w-2xl mx-auto">This dashboard transforms your training plan into an interactive guide. Track your progress, stay motivated, and get ready for race day on November 9th.</p>
+        </header>
+
+        <main>
+            <section id="kpi-section" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+                <div class="bg-white p-5 rounded-lg shadow-sm text-center">
+                    <h3 class="text-sm font-semibold text-slate-500 uppercase">Race Day Countdown</h3>
+                    <p id="countdown" class="text-3xl font-bold text-teal-600 mt-1">-- days</p>
+                </div>
+                <div class="bg-white p-5 rounded-lg shadow-sm text-center">
+                    <h3 class="text-sm font-semibold text-slate-500 uppercase">Target Race Pace</h3>
+                    <p class="text-3xl font-bold text-teal-600 mt-1">11:27</p>
+                    <p class="text-xs text-slate-500">min/mile</p>
+                </div>
+                <div class="bg-white p-5 rounded-lg shadow-sm text-center">
+                    <h3 class="text-sm font-semibold text-slate-500 uppercase">Longest Run</h3>
+                    <p class="text-3xl font-bold text-teal-600 mt-1">12</p>
+                    <p class="text-xs text-slate-500">miles</p>
+                </div>
+                <div class="bg-white p-5 rounded-lg shadow-sm text-center">
+                    <h3 class="text-sm font-semibold text-slate-500 uppercase">Total Weeks</h3>
+                    <p class="text-3xl font-bold text-teal-600 mt-1">14</p>
+                    <p class="text-xs text-slate-500">of training</p>
+                </div>
+            </section>
+
+            <section id="chart-section" class="bg-white p-4 sm:p-6 rounded-lg shadow-sm mb-8">
+                <h2 class="text-xl font-bold text-center mb-4">Weekly Mileage Progression</h2>
+                <p class="text-center text-slate-600 text-sm mb-4 max-w-xl mx-auto">This chart shows the gradual increase in your planned running distances. The main line tracks your essential Sunday long runs, while the smaller line shows your Friday runs. Hover over any point to see the details for that week.</p>
+                <div class="chart-container">
+                    <canvas id="progressChart"></canvas>
+                </div>
+            </section>
+
+            <section id="pace-guide-section" class="mb-8">
+                <h2 class="text-xl font-bold text-center mb-4">Your Training Paces</h2>
+                 <div class="grid grid-cols-1 md:grid-cols-3 gap-4 max-w-4xl mx-auto">
+                    <div class="bg-white p-5 rounded-lg shadow-sm border-l-4 border-green-400">
+                        <h3 class="font-bold text-lg text-green-700">Easy Pace</h3>
+                        <p class="text-slate-600 mt-1">A comfortable, conversational pace for your long runs.</p>
+                        <p class="font-semibold text-slate-800 mt-2">12:45 - 13:45 min/mile</p>
+                    </div>
+                    <div class="bg-white p-5 rounded-lg shadow-sm border-l-4 border-orange-400">
+                        <h3 class="font-bold text-lg text-orange-700">Tempo Pace</h3>
+                        <p class="text-slate-600 mt-1">A "comfortably hard" pace for building speed endurance.</p>
+                        <p class="font-semibold text-slate-800 mt-2">11:15 - 12:15 min/mile</p>
+                    </div>
+                    <div class="bg-white p-5 rounded-lg shadow-sm border-l-4 border-red-500">
+                        <h3 class="font-bold text-lg text-red-700">Race Pace</h3>
+                        <p class="text-slate-600 mt-1">Your target pace for the half marathon on race day.</p>
+                        <p class="font-semibold text-slate-800 mt-2">~11:27 min/mile</p>
+                    </div>
+                </div>
+            </section>
+
+            <section id="schedule-section">
+                <h2 class="text-xl font-bold text-center mb-4">Your Weekly Training Schedule</h2>
+                <p class="text-center text-slate-600 text-sm mb-4 max-w-xl mx-auto">Below is your complete 14-week plan. Your other activities (Soccer on Wednesdays, Weights on Tuesdays/Thursdays) are built in. The current week is automatically highlighted for you.</p>
+                <div class="bg-white rounded-lg shadow-sm overflow-x-auto">
+                    <table class="w-full text-sm text-left text-slate-500">
+                        <thead class="text-xs text-slate-700 uppercase bg-slate-100">
+                            <tr>
+                                <th scope="col" class="px-6 py-3">Week</th>
+                                <th scope="col" class="px-6 py-3">Start Date</th>
+                                <th scope="col" class="px-6 py-3">Friday Run</th>
+                                <th scope="col" class="px-6 py-3">Sunday Long Run</th>
+                                <th scope="col" class="px-6 py-3">Notes</th>
+                            </tr>
+                        </thead>
+                        <tbody id="schedule-body">
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+
+        <footer class="text-center mt-12 py-4 border-t border-slate-200">
+            <p class="text-sm text-slate-500">Good luck with your training! You've got this.</p>
+        </footer>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const trainingData = [
+                { week: 1, startDate: "2025-08-04", fridayRun: { dist: 3, type: 'Easy' }, sundayRun: 5, notes: "Focus on consistent effort and hydration." },
+                { week: 2, startDate: "2025-08-11", fridayRun: { dist: 3, type: 'Easy' }, sundayRun: 6, notes: "Listen to your body, don't push too hard." },
+                { week: 3, startDate: "2025-08-18", fridayRun: { dist: 3, type: 'Tempo' }, sundayRun: 7, notes: "Practice your Tempo pace on your Friday run." },
+                { week: 4, startDate: "2025-08-25", fridayRun: { dist: 2, type: 'Easy' }, sundayRun: 4, notes: "Recovery week. Reduce mileage to prevent overtraining." },
+                { week: 5, startDate: "2025-09-01", fridayRun: { dist: 4, type: 'Easy' }, sundayRun: 8, notes: "Gradually build up your long run mileage." },
+                { week: 6, startDate: "2025-09-08", fridayRun: { dist: 4, type: 'Tempo' }, sundayRun: 9, notes: "Try to maintain a consistent Tempo pace." },
+                { week: 7, startDate: "2025-09-15", fridayRun: { dist: 5, type: 'Easy' }, sundayRun: 10, notes: "You're building solid endurance. Keep it up!" },
+                { week: 8, startDate: "2025-09-22", fridayRun: { dist: 3, type: 'Easy' }, sundayRun: 6, notes: "Another recovery week. Enjoy the lighter load." },
+                { week: 9, startDate: "2025-09-29", fridayRun: { dist: 4, type: 'Tempo' }, sundayRun: 10, notes: "This is a great time to experiment with race-day fuel." },
+                { week: 10, startDate: "2025-10-06", fridayRun: { dist: 5, type: 'Easy' }, sundayRun: 11, notes: "You've hit double-digit long runs!" },
+                { week: 11, startDate: "2025-10-13", fridayRun: { dist: 6, type: 'Easy' }, sundayRun: 12, notes: "Your longest run of the plan. Celebrate this milestone." },
+                { week: 12, startDate: "2025-10-20", fridayRun: { dist: 4, type: 'Tempo' }, sundayRun: 10, notes: "Final big push before the taper." },
+                { week: 13, startDate: "2025-10-27", fridayRun: { dist: 3, type: 'Easy' }, sundayRun: 6, notes: "Taper week. Drop the mileage to rest your legs." },
+                { week: 14, startDate: "2025-11-03", fridayRun: { dist: 2, type: 'Easy' }, sundayRun: 1, notes: "Final week. Rest up and stay hydrated." },
+                { week: 15, startDate: "2025-11-09", fridayRun: { dist: 0, type: 'Race Day!' }, sundayRun: 13.1, notes: "You've trained hard. Trust your plan and your body." }
+            ];
+
+            function updateCountdown() {
+                const raceDate = new Date('2025-11-09T00:00:00');
+                const now = new Date();
+                const diffTime = raceDate - now;
+                const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+                const countdownEl = document.getElementById('countdown');
+                if (countdownEl) {
+                    countdownEl.textContent = diffDays >= 0 ? `${diffDays} days` : 'Race Day!';
+                }
+            }
+
+            function populateSchedule() {
+                const scheduleBody = document.getElementById('schedule-body');
+                if (!scheduleBody) return;
+                
+                const today = new Date();
+                today.setHours(0,0,0,0);
+
+                trainingData.forEach((weekData, index) => {
+                    const row = document.createElement('tr');
+                    const startDate = new Date(weekData.startDate + 'T00:00:00');
+                    const endDate = new Date(startDate);
+                    endDate.setDate(startDate.getDate() + 6);
+
+                    let highlightClass = '';
+                    if (today >= startDate && today <= endDate) {
+                        highlightClass = 'bg-teal-50 font-semibold text-teal-800';
+                    }
+
+                    row.className = `bg-white border-b ${highlightClass}`;
+                    
+                    let fridayRunText = `${weekData.fridayRun.dist} miles (${weekData.fridayRun.type})`;
+                    if(weekData.week === 15) {
+                        fridayRunText = 'Race Day!';
+                    } else if (weekData.fridayRun.dist === 0) {
+                        fridayRunText = 'Rest';
+                    }
+
+                    let sundayRunText = `${weekData.sundayRun} miles (Easy)`;
+                     if(weekData.week === 15) {
+                        sundayRunText = `Half Marathon!`;
+                    }
+
+                    row.innerHTML = `
+                        <td class="px-6 py-4">${weekData.week === 15 ? 'Race' : weekData.week}</td>
+                        <td class="px-6 py-4">${startDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</td>
+                        <td class="px-6 py-4">${fridayRunText}</td>
+                        <td class="px-6 py-4">${sundayRunText}</td>
+                        <td class="px-6 py-4">${weekData.notes}</td>
+                    `;
+                    scheduleBody.appendChild(row);
+                });
+            }
+
+            function renderChart() {
+                const ctx = document.getElementById('progressChart');
+                if (!ctx) return;
+
+                const labels = trainingData.slice(0, 14).map(w => `Week ${w.week}`);
+                const sundayData = trainingData.slice(0, 14).map(w => w.sundayRun);
+                const fridayData = trainingData.slice(0, 14).map(w => w.fridayRun.dist);
+
+                new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: labels,
+                        datasets: [
+                            {
+                                label: 'Sunday Long Run (miles)',
+                                data: sundayData,
+                                borderColor: 'rgb(15, 118, 110)',
+                                backgroundColor: 'rgba(15, 118, 110, 0.1)',
+                                borderWidth: 3,
+                                tension: 0.3,
+                                fill: true,
+                            },
+                            {
+                                label: 'Friday Run (miles)',
+                                data: fridayData,
+                                borderColor: 'rgb(14, 165, 233)',
+                                backgroundColor: 'rgba(14, 165, 233, 0.1)',
+                                borderWidth: 2,
+                                tension: 0.3,
+                                borderDash: [5, 5],
+                                fill: false,
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                title: {
+                                    display: true,
+                                    text: 'Distance (miles)'
+                                }
+                            }
+                        },
+                        plugins: {
+                            legend: {
+                                position: 'top',
+                            },
+                            tooltip: {
+                                mode: 'index',
+                                intersect: false,
+                            }
+                        },
+                        hover: {
+                            mode: 'index',
+                            intersect: false
+                        }
+                    }
+                });
+            }
+
+            updateCountdown();
+            setInterval(updateCountdown, 60000);
+            populateSchedule();
+            renderChart();
+        });
+    </script>
+</body>
+</html>
+
